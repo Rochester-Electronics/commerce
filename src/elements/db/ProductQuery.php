@@ -739,15 +739,17 @@ class ProductQuery extends ElementQuery
     // Store dependent related joins to the sub query need to be done after the `elements_sites` is joined in the base `ElementQuery` class.
     $customerId = Craft::$app->getUser()->getIdentity()?->id;
 
+    /*
     $catalogPricesQuery = Plugin::getInstance()
       ->getCatalogPricing()
       ->createCatalogPricesQuery(userId: $customerId)
       ->addSelect(['cp.purchasableId', 'cp.storeId'])
       ->leftJoin(['purvariants' => Table::VARIANTS], '[[purvariants.id]] = [[cp.purchasableId]]')
       ->andWhere(['purvariants.isDefault' => true]);
+    */
 
     $this->subQuery->leftJoin(['sitestores' => Table::SITESTORES], '[[elements_sites.siteId]] = [[sitestores.siteId]]');
-    $this->subQuery->leftJoin(['catalogprices' => $catalogPricesQuery], '[[catalogprices.purchasableId]] = [[commerce_products.defaultVariantId]] AND [[catalogprices.storeId]] = [[sitestores.storeId]]');
+    // $this->subQuery->leftJoin(['catalogprices' => $catalogPricesQuery], '[[catalogprices.purchasableId]] = [[commerce_products.defaultVariantId]] AND [[catalogprices.storeId]] = [[sitestores.storeId]]');
 
     return parent::afterPrepare();
   }
@@ -772,8 +774,10 @@ class ProductQuery extends ElementQuery
       'commerce_products.typeId',
       'commerce_products.postDate',
       'commerce_products.expiryDate',
-      'subquery.price as defaultPrice',
-      'purchasablesstores.basePrice as defaultBasePrice',
+      'commerce_products.defaultPrice',
+      'commerce_products.defaultPrice as defaultBasePrice',
+      //'subquery.price as defaultPrice',
+      //'purchasablesstores.basePrice as defaultBasePrice',
       'commerce_products.defaultVariantId',
       'purchasables.sku as defaultSku',
       'purchasables.weight as defaultWeight',
@@ -786,7 +790,7 @@ class ProductQuery extends ElementQuery
     // Join in sites stores to get product's store for current request
     $this->query->leftJoin(['sitestores' => Table::SITESTORES], '[[elements_sites.siteId]] = [[sitestores.siteId]]');
     $this->query->leftJoin(['purchasables' => Table::PURCHASABLES], '[[purchasables.id]] = [[commerce_products.defaultVariantId]]');
-    $this->query->leftJoin(['purchasablesstores' => Table::PURCHASABLES_STORES], '[[purchasablesstores.purchasableId]] = [[commerce_products.defaultVariantId]] and [[sitestores.storeId]] = [[purchasablesstores.storeId]]');
+    //$this->query->leftJoin(['purchasablesstores' => Table::PURCHASABLES_STORES], '[[purchasablesstores.purchasableId]] = [[commerce_products.defaultVariantId]] and [[sitestores.storeId]] = [[purchasablesstores.storeId]]');
 
     $this->subQuery->addSelect(['catalogprices.price']);
 
