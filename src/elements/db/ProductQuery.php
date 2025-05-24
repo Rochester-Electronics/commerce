@@ -792,7 +792,7 @@ class ProductQuery extends ElementQuery
     $this->query->leftJoin(['purchasables' => Table::PURCHASABLES], '[[purchasables.id]] = [[commerce_products.defaultVariantId]]');
     //$this->query->leftJoin(['purchasablesstores' => Table::PURCHASABLES_STORES], '[[purchasablesstores.purchasableId]] = [[commerce_products.defaultVariantId]] and [[sitestores.storeId]] = [[purchasablesstores.storeId]]');
 
-    $this->subQuery->addSelect(['catalogprices.price']);
+    //$this->subQuery->addSelect(['catalogprices.price']);
 
     if (isset($this->postDate)) {
       $this->subQuery->andWhere(Db::parseDateParam('commerce_products.postDate', $this->postDate));
