@@ -737,7 +737,7 @@ class ProductQuery extends ElementQuery
   protected function afterPrepare(): bool
   {
     // Store dependent related joins to the sub query need to be done after the `elements_sites` is joined in the base `ElementQuery` class.
-    $customerId = Craft::$app->getUser()->getIdentity()?->id;
+    //$customerId = Craft::$app->getUser()->getIdentity()?->id;
 
     /*
     $catalogPricesQuery = Plugin::getInstance()
