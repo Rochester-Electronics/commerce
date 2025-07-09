@@ -46,6 +46,55 @@ class CatalogPricing extends Component
     private ?array $_allCatalogPrices = null;
 
     /**
+     * @var array Purchasable IDs collected during the request phase, indexed by Store ID.
+     */
+    private array $_requestedPurchasableIds = [];
+
+    /**
+     * @param Purchasable $purchasable
+     * @return void
+     * @throws InvalidConfigException
+     * @since 5.4.1
+     */
+    public function requestPurchasablePriceGeneration(Purchasable $purchasable): void
+    {
+        $storeId = $purchasable->getStoreId();
+        $id = $purchasable->getCanonicalId();
+
+        if (!isset($this->_requestedPurchasableIds[$storeId])) {
+            $this->_requestedPurchasableIds[$storeId] = [];
+        }
+
+        $this->_requestedPurchasableIds[$storeId][] = $id;
+    }
+
+    /**
+     * @return void
+     * @throws InvalidConfigException
+     * @since 5.4.1
+     */
+    public function afterRequestHandler(): void
+    {
+        if (empty($this->_requestedPurchasableIds)) {
+            return;
+        }
+
+        foreach ($this->_requestedPurchasableIds as $storeId => $purchasableIds) {
+            $purchasableIds = array_unique($purchasableIds);
+            if (empty($purchasableIds)) {
+                continue;
+            }
+
+            $this->createCatalogPricingJob([
+                'purchasableIds' => $purchasableIds,
+                'storeId' => $storeId,
+            ]);
+        }
+
+        $this->_requestedPurchasableIds = [];
+    }
+
+    /**
      * @param Queue|QueueInterface|null $queue
      * @param float $progress
      * @param string|null $label
@@ -484,7 +533,7 @@ class CatalogPricing extends Component
             return;
         }
 
-        $this->createCatalogPricingJob(['purchasableIds' => [$event->sender->id]]);
+        $this->requestPurchasablePriceGeneration($event->sender);
     }
 
     /**

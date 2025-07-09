@@ -1213,10 +1213,7 @@ abstract class Purchasable extends Element implements PurchasableInterface, HasS
     {
         parent::afterPropagate($isNew);
 
-        Plugin::getInstance()->getCatalogPricing()->createCatalogPricingJob([
-            'purchasableIds' => [$this->getCanonicalId()],
-            'storeId' => $this->getStoreId(),
-        ]);
+        Plugin::getInstance()->getCatalogPricing()->requestPurchasablePriceGeneration($this);
     }
 
     /**

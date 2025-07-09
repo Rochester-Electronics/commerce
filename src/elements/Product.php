@@ -2018,6 +2018,9 @@ class Product extends Element implements HasStoreInterface
         $this->getVariantManager()->maintainNestedElements($this, $isNew);
         parent::afterPropagate($isNew);
 
+        // Add variants to the queue for price generation
+        $this->getVariants()->each(fn(Variant $v) => Plugin::getInstance()->getCatalogPricing()->requestPurchasablePriceGeneration($v));
+
         // Save a new revision?
         if ($this->_shouldSaveRevision()) {
             Craft::$app->getRevisions()->createRevision($this, notes: $this->revisionNotes);
