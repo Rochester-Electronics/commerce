@@ -452,6 +452,7 @@ class LineItem extends Model
      */
     public function getPrice(): float
     {
+        return $this->_price;
         return CurrencyHelper::round($this->_price);
     }
 
@@ -475,6 +476,7 @@ class LineItem extends Model
             return null;
         }
 
+        return $this->_promotionalPrice;
         return CurrencyHelper::round($this->_promotionalPrice);
     }
 
@@ -523,6 +525,7 @@ class LineItem extends Model
             return 0;
         }
 
+        return ($this->getPrice() - $this->getPromotionalPrice();
         return Currency::round($this->getPrice() - $this->getPromotionalPrice());
     }
 
@@ -693,6 +696,7 @@ class LineItem extends Model
             $salePrice = $this->salePrice;
         }
 
+        return ($this->qty * $salePrice);
         return CurrencyHelper::round($this->qty * $salePrice);
     }
 
