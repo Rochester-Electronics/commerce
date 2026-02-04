@@ -1095,6 +1095,7 @@ abstract class Purchasable extends Element implements PurchasableInterface, HasS
         if (!$this->propagating) {
             $isOwnerDraftApplying = false;
             $isOwnerRevisionApplying = false;
+            $isOwnerMergingCanonicalChanges = false;
 
             // If this is a nested element, check if the owner is a draft and is being applied
             if ($this instanceof NestedElementInterface) {
@@ -1107,11 +1108,13 @@ abstract class Purchasable extends Element implements PurchasableInterface, HasS
                 $isOwnerRevisionApplying = $owner
                     && $owner->duplicateOf !== null
                     && $owner->duplicateOf->getIsRevision();
+
+                $isOwnerMergingCanonicalChanges = $owner->mergingCanonicalChanges;
             }
 
             if (!$this->getIsRevision()) {
                 // Reset the purchasable's SKU when it is explicitly being duplicating
-                if ($this->duplicateOf !== null && !$isOwnerDraftApplying && !$isOwnerRevisionApplying) {
+                if ($this->duplicateOf !== null && !$isOwnerDraftApplying && !$isOwnerRevisionApplying && !$isOwnerMergingCanonicalChanges && !$this->mergingCanonicalChanges) {
                     $this->sku = PurchasableHelper::tempSku();
                     // Nullify inventory item so a new one is created
                     $this->inventoryItemId = null;
