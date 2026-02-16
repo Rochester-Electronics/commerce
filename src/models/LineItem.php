@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @link https://craftcms.com/
  * @copyright Copyright (c) Pixel & Tonic, Inc.
@@ -335,7 +336,7 @@ class LineItem extends Model implements HasStoreInterface
     {
         if ($status !== null) {
             $this->_lineItemStatus = $status;
-            $this->lineItemStatusId = (int)$status->id;
+            $this->lineItemStatusId = (int) $status->id;
         } else {
             $this->lineItemStatusId = null;
             $this->_lineItemStatus = null;
@@ -361,7 +362,7 @@ class LineItem extends Model implements HasStoreInterface
             $options = [];
         }
 
-        $cleanEmojiValues = static function(&$options) use (&$cleanEmojiValues) {
+        $cleanEmojiValues = static function (&$options) use (&$cleanEmojiValues) {
             foreach ($options as $key => $value) {
                 if (is_array($value)) {
                     $cleanEmojiValues($value);
@@ -431,7 +432,7 @@ class LineItem extends Model implements HasStoreInterface
      */
     public function setDescription(?string $description): void
     {
-        $this->_description = (string)$description;
+        $this->_description = (string) $description;
     }
 
     /**
@@ -453,7 +454,7 @@ class LineItem extends Model implements HasStoreInterface
      */
     public function setSku(?string $sku): void
     {
-        $this->_sku = (string)$sku;
+        $this->_sku = (string) $sku;
     }
 
     /**
@@ -471,7 +472,8 @@ class LineItem extends Model implements HasStoreInterface
      */
     public function getPrice(): float
     {
-        return CurrencyHelper::round($this->_price);
+        return $this->_price;
+        // EJM: return CurrencyHelper::round($this->_price);
     }
 
     /**
@@ -494,7 +496,8 @@ class LineItem extends Model implements HasStoreInterface
             return null;
         }
 
-        return CurrencyHelper::round($this->_promotionalPrice);
+        return $this->_promotionalPrice;
+        // EJM: return CurrencyHelper::round($this->_promotionalPrice);
     }
 
     /**
@@ -542,7 +545,8 @@ class LineItem extends Model implements HasStoreInterface
             return 0;
         }
 
-        return Currency::round($this->getPrice() - $this->getPromotionalPrice());
+        return $this->getPrice() - $this->getPromotionalPrice();
+        // EJM: return Currency::round($this->getPrice() - $this->getPromotionalPrice());
     }
 
     /**
@@ -618,7 +622,7 @@ class LineItem extends Model implements HasStoreInterface
         if (isset($rule[1]) && $rule[1] instanceof Closure) {
             $method = $rule[1];
             $method = $method->bindTo($purchasable);
-            $rule[1] = static function($attribute, $params, $validator, $current) use ($method) {
+            $rule[1] = static function ($attribute, $params, $validator, $current) use ($method) {
                 $method($attribute, $params, $validator, $current);
             };
         }
@@ -711,7 +715,8 @@ class LineItem extends Model implements HasStoreInterface
             $salePrice = $this->salePrice;
         }
 
-        return CurrencyHelper::round($this->qty * $salePrice);
+        return $this->qty * $salePrice;
+        // EJM: return CurrencyHelper::round($this->qty * $salePrice);
     }
 
     /**
@@ -721,7 +726,7 @@ class LineItem extends Model implements HasStoreInterface
      */
     public function getTotal(): float
     {
-        return (float)$this->order->getTeller()->add($this->getSubtotal(), $this->getAdjustmentsTotal());
+        return (float) $this->order->getTeller()->add($this->getSubtotal(), $this->getAdjustmentsTotal());
     }
 
     /**
@@ -733,8 +738,8 @@ class LineItem extends Model implements HasStoreInterface
     {
         return match ($taxable) {
             TaxRateRecord::TAXABLE_SHIPPING => $this->getShippingCost(),
-            TaxRateRecord::TAXABLE_PRICE_SHIPPING => (float)$this->order->getTeller()->sum($this->getSubtotal(), $this->getDiscount() , $this->getShippingCost()),
-            default => (float)$this->order->getTeller()->add($this->getSubtotal() , $this->getDiscount()), // TaxRateRecord::TAXABLE_PRICE is default
+            TaxRateRecord::TAXABLE_PRICE_SHIPPING => (float) $this->order->getTeller()->sum($this->getSubtotal(), $this->getDiscount(), $this->getShippingCost()),
+            default => (float) $this->order->getTeller()->add($this->getSubtotal(), $this->getDiscount()), // TaxRateRecord::TAXABLE_PRICE is default
         };
     }
 
@@ -1075,7 +1080,7 @@ class LineItem extends Model implements HasStoreInterface
         $teller = $this->_getTeller();
         foreach ($this->getAdjustments() as $adjustment) {
             if ($adjustment->included == $included) {
-                $amount = (float)$teller->add($amount, $adjustment->amount);
+                $amount = (float) $teller->add($amount, $adjustment->amount);
             }
         }
 
@@ -1091,7 +1096,7 @@ class LineItem extends Model implements HasStoreInterface
         $teller = $this->_getTeller();
         foreach ($this->getAdjustments() as $adjustment) {
             if ($adjustment->included == $included && $adjustment->type === $type) {
-                $amount = (float)$teller->add($amount, $adjustment->amount);
+                $amount = (float) $teller->add($amount, $adjustment->amount);
             }
         }
 

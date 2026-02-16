@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @link https://craftcms.com/
  * @copyright Copyright (c) Pixel & Tonic, Inc.
@@ -890,9 +891,9 @@ class ProductQuery extends ElementQuery
 
             // Should we set the structureId param?
             if (
-                $this->withStructure !== false &&
-                !isset($this->structureId) &&
-                count($this->typeId) === 1
+                $this->withStructure !== false
+                && !isset($this->structureId)
+                && count($this->typeId) === 1
             ) {
                 $productType = Plugin::getInstance()->getProductTypes()->getProductTypeById(reset($this->typeId));
                 if ($productType && $productType->isStructure) {

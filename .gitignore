@@ -12,3 +12,7 @@ node_modules/
 .env
 /CLAUDE.md
 *-private.md
+
+.php-cs-fixer.cache
+.php-cs-fixer.dist.php
+.phpactor.json

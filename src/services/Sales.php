@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @link https://craftcms.com/
  * @copyright Copyright (c) Pixel & Tonic, Inc.
@@ -32,6 +33,7 @@ use yii\base\Component;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
 use yii\db\StaleObjectException;
+
 use function in_array;
 
 /**
@@ -389,7 +391,8 @@ class Sales extends Component
             $salePrice = 0;
         }
 
-        return CurrencyHelper::round($salePrice);
+        return $salePrice;
+        // EJM: return CurrencyHelper::round($salePrice);
     }
 
     /**
@@ -529,8 +532,11 @@ class Sales extends Component
             $record = SaleRecord::findOne($model->id);
 
             if (!$record) {
-                throw new Exception(Craft::t('commerce', 'No sale exists with the ID “{id}”',
-                    ['id' => $model->id]));
+                throw new Exception(Craft::t(
+                    'commerce',
+                    'No sale exists with the ID “{id}”',
+                    ['id' => $model->id]
+                ));
             }
         }
 
@@ -677,7 +683,7 @@ class Sales extends Component
         $sale = $this->getSaleById($saleRecord->id);
 
         $this->_clearCaches();
-        $result = (bool)$saleRecord->delete();
+        $result = (bool) $saleRecord->delete();
 
         //Raise the afterDeleteSale event
         if ($result && $this->hasEventHandlers(self::EVENT_AFTER_DELETE_SALE)) {
